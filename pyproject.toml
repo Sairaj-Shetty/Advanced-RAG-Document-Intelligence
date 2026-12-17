@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ragdoc"
+version = "0.1.0"
+description = "Advanced RAG Document Intelligence Platform: ingestion, chunking, embeddings, hybrid retrieval, reranking, grounded generation with citations, and a reproducible evaluation framework."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sairaj Shetty" }]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "python-multipart>=0.0.9",
+    "SQLAlchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
+    "chromadb>=0.5.20",
+    "onnxruntime>=1.18",
+    "tokenizers>=0.21,<1",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pymupdf>=1.24",
+    "python-docx>=1.1",
+    "httpx>=0.27",
+    "python-dateutil>=2.9",
+]
+
+[project.optional-dependencies]
+frontend = ["streamlit>=1.36"]
+dev = ["pytest>=8.2", "pytest-asyncio>=0.23", "pgserver>=0.1.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "slow: tests that download models or run the full pipeline",
+    "integration: tests that require a running PostgreSQL instance",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:chromadb.*",
+    "ignore::UserWarning:pkg_resources",
+]

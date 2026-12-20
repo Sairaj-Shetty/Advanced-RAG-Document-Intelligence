@@ -1,0 +1,31 @@
+# API image: FastAPI + Alembic + models downloaded at build time.
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential libgomp1 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt pyproject.toml alembic.ini ./
+COPY src ./src
+COPY alembic ./alembic
+COPY scripts ./scripts
+COPY data/corpus ./data/corpus
+COPY data/eval ./data/eval
+
+RUN pip install -r requirements.txt && pip install -e .
+
+# Real ONNX models (~175 MB) — fetched from the npm registry and sha256-verified.
+RUN python scripts/download_models.py
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=5s --retries=5 \
+    CMD curl -fsS http://localhost:8000/api/v1/health || exit 1
+
+CMD ["uvicorn", "ragdoc.api.app:app", "--host", "0.0.0.0", "--port", "8000"]

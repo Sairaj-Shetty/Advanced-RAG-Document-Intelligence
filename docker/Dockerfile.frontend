@@ -1,0 +1,18 @@
+# Streamlit frontend image (talks to the api service via RAGDOC_API_URL).
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+COPY requirements.txt pyproject.toml ./
+COPY src ./src
+COPY frontend ./frontend
+
+RUN pip install -r requirements.txt && pip install -e .
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "frontend/app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]

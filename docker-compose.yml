@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ragdoc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragdoc}
+      POSTGRES_DB: ragdoc
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ragdoc -d ragdoc"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    environment:
+      DATABASE_URL: postgresql+psycopg://ragdoc:${POSTGRES_PASSWORD:-ragdoc}@db:5432/ragdoc
+      CHROMA_DIR: /data/chroma
+      UPLOAD_DIR: /data/uploads
+      LLM_PROVIDER: ${LLM_PROVIDER:-extractive}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      API_KEY: ${API_KEY:-}
+      DEFAULT_OWNER: ${DEFAULT_OWNER:-default-user}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn ragdoc.api.app:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    environment:
+      RAGDOC_API_URL: http://api:8000
+    depends_on:
+      - api
+    command: >
+      streamlit run frontend/app.py --server.address 0.0.0.0 --server.port 8501
+      --server.enableCORS false --server.enableXsrfProtection true
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  appdata:

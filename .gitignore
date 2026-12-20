@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Environment / secrets
+.env
+
+# Models (downloaded, not committed)
+models/
+!models/.gitkeep
+
+# Runtime data
+data/uploads/
+data/pgdata/
+data/pg_uri
+*.log
+logs/
+
+# Tests / tooling
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Vector store (runtime)
+data/chroma/
+
+# Local corpus documents
+data/corpus/files/
+
+# Generated evaluation results
+data/eval/results/

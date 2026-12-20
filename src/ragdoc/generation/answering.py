@@ -39,7 +39,7 @@ STOPWORDS = {
 }
 
 TERM_RE = re.compile(r"[a-z0-9][a-z0-9'\-]*")
-SENTENCE_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 CITATION_RE = re.compile(r"\[(E\d+)\]")
 INSUFFICIENT_MARKER = "INSUFFICIENT EVIDENCE"
 

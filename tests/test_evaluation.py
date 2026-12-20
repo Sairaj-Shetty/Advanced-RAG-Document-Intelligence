@@ -90,6 +90,26 @@ class TestPrecisionRecall:
 
 
 class TestAnswerMetrics:
+    def test_extractive_answer_handles_wrapped_lines(self):
+        question = (
+            "According to RFC 4180, how should CSV fields containing commas be enclosed?"
+        )
+        chunks = [
+            _chunk(
+                1,
+                "6. Fields containing line breaks (CRLF), double quotes, and commas\n"
+                "should be enclosed in double-quotes. For example:"
+            )
+        ]
+
+        answer = GroundedAnswerer().answer_from_retrieval(
+            question=question,
+            retrieval=_retrieval(chunks),
+        )
+
+        assert answer.insufficient is False
+        assert "should be enclosed in double-quotes" in answer.answer_text
+
     def test_extractive_answer_is_faithful(self, embedder):
         q = _question(
             question="What does the unique evidence phrase say?",

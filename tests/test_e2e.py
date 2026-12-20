@@ -87,7 +87,7 @@ class TestEndToEnd:
             res = retrieve(
                 session=session,
                 owner_id="e2e-owner",
-                query="What size delimiters must fields containing commas use in CSV?",
+                query="How should fields containing commas be enclosed in CSV?",
                 settings=settings,
                 config_name="hybrid_rerank",
                 top_k=6,

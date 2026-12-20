@@ -111,7 +111,6 @@ typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.1
 uvicorn==0.58.0
-uvloop==0.24.0
 watchdog==7.1.1
 watchfiles==1.3.0
 websocket-client==1.9.2
